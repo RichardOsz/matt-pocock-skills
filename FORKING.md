@@ -45,6 +45,8 @@ The script creates symlinks at the same paths.
 - Use the current directory when no project directory is given.
 - Print the next steps.
 
+Remove any tracked copies of the skills before linking. On Windows, a checkout that deletes tracked paths under a junction can delete the files in this checkout. Run `git rm -r .agents/skills` in the project, commit the removal, then create the links.
+
 The links are machine-local. Add both paths to the project's `.gitignore`:
 
 ```gitignore
