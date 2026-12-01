@@ -24,19 +24,21 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
-3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
+3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 6 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
 
-4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
+4. For each ticket on the **frontier**, create its own worktree and branch from the integration branch tip before starting its **implementer subagent**: `git worktree add -b implement-spec/<ticket-number> .worktrees/<ticket-number> <integration-branch>`. Worktrees live in the repo-root `.worktrees/` directory, which must be gitignored (add the entry to `.gitignore` first if missing), so they never appear as untracked files.
+
+5. Use a fresh **implementer subagent** for each ticket, working in that ticket's worktree. Launch it with agent ID `implementer` so it uses the configured implementation model. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
+   - calls the Skill tool with `implement` for the ticket. Pass the ticket's issue number (so `implement` fetches it and states its title), a context pointer to the spec, and the integration branch tip as the fixed point for the `code-review` that `implement` runs. `implement` drives `tdd`, reviews its own diff, fixes what the review finds, and commits to the ticket branch;
+   - merges the integration branch tip into its own branch before reporting done.
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+6. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**, then remove its worktree with `git worktree remove .worktrees/<ticket-number>`.
 
-6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
+7. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
+8. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent** (agent ID `implementer`), working directly on the integration branch. This fix pass is not a ticket, so it does not call `implement`.
 
-8. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+9. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
-9. Clean up all **implementer subagent** worktrees.
+10. Sweep any remaining **implementer subagent** worktrees with `git worktree remove`.
