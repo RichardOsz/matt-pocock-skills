@@ -18,6 +18,9 @@ Developing real applications is hard. Approaches like GSD, BMAD, and Spec-Kit tr
 
 These skills are designed to be small, easy to adapt, and composable. They work with any model. They're based on decades of engineering experience. Hack around with them. Make them your own. Enjoy.
 
+> [!NOTE]
+> This is a personal fork. It adds local workflow changes and per-project link scripts. See [FORKING.md](./FORKING.md) to apply these skills to a project or install from this checkout.
+
 If you want to keep up with changes to these skills, and any new ones I create, you can join ~60,000 other devs on my newsletter:
 
 [Sign Up To The Newsletter](https://www.aihero.dev/s/skills-newsletter)
